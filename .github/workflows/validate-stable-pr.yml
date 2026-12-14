@@ -27,7 +27,7 @@ jobs:
   validate:
     name: LTS scope (stable/v3)
     if: github.base_ref == 'stable/v3'
-    runs-on: ubuntu-latest
+    runs-on: boat
     permissions: {}
     steps:
       - name: Check title scope or lts label

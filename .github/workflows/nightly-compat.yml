@@ -29,7 +29,7 @@ jobs:
   resolve-branch:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
     name: Resolve active release branch
-    runs-on: ubuntu-latest
+    runs-on: boat
     outputs:
       target: ${{ steps.branch.outputs.target }}
     steps:
@@ -60,7 +60,7 @@ jobs:
   compat-build-26:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
     name: Node 26 Compatibility Build
-    runs-on: ubuntu-latest
+    runs-on: boat
     timeout-minutes: 25
     needs: resolve-branch
     steps:
@@ -91,7 +91,7 @@ jobs:
   compat-tests:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
     name: Node ${{ matrix.node }} Compat Tests (${{ matrix.shard }}/4)
-    runs-on: ubuntu-latest
+    runs-on: boat
     timeout-minutes: 25
     needs: resolve-branch
     strategy:
@@ -119,7 +119,7 @@ jobs:
 
   report:
     name: Open / update tracking issue on failure
-    runs-on: ubuntu-latest
+    runs-on: boat
     if: ${{ (!cancelled() && (needs.compat-tests.result == 'failure' || needs.compat-build-26.result == 'failure')) && (github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute') }}
     needs: [resolve-branch, compat-build-26, compat-tests]
     permissions:

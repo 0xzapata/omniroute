@@ -49,7 +49,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.label.name == 'preview-artifact' &&
       github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: boat
     timeout-minutes: 5
     permissions:
       pull-requests: read # gh api repos/<repo>/pulls/<N> (head repo, state, SHAs)
@@ -99,10 +99,9 @@ jobs:
   build:
     name: Build once, validate, upload
     needs: resolve
-    # Same pool rule as npm-publish.yml: the hosted runner cannot hold `next build`
-    # for this tree any more (#11946). The fork clause is redundant here (resolve
-    # already refused forks) and is kept so the expression stays greppable.
-    runs-on: ${{ (vars.USE_VPS_RUNNER == 'true' && vars.USE_VPS_BUILD_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","omni-build"]') || 'ubuntu-latest' }}
+    # Boat large VM, as in npm-publish.yml: the hosted runner cannot hold `next build`
+    # for this tree any more (#11946).
+    runs-on: boat-large
     timeout-minutes: 120
     permissions:
       contents: read # checkout + git fetch refs/pull/<N>/head — read-only, no OIDC
@@ -229,7 +228,7 @@ jobs:
     needs: build
     # GitHub-hosted on purpose: attestation signing uses the job's OIDC token, and
     # this job never checks out or runs repository code.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # OIDC signing (id-token) stays on a GitHub-hosted runner
     timeout-minutes: 10
     permissions:
       contents: read # required by attest-build-provenance

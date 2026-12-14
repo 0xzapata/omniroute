@@ -11,7 +11,7 @@ jobs:
   heap:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
     name: Heap-growth gate
-    runs-on: ubuntu-latest
+    runs-on: boat
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,7 +28,7 @@ jobs:
   chaos:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
     name: Resilience chaos (fault injection)
-    runs-on: ubuntu-latest
+    runs-on: boat
     steps:
       - uses: actions/checkout@v7
         with:
@@ -45,12 +45,10 @@ jobs:
   k6-soak:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
     name: k6 load/soak
-    # #11965: this job runs a backend-only `next build`; the hosted 7 GB runner cannot build
-    # release/v3.8.51 (VM shutdown ~7 min in), so it targets the box's light pool (`omni-light`:
-    # two listeners, jobs ≤ ~6 GB). Falls back to hosted when USE_VPS_RUNNER is off.
-    # #16853: on hosted it died in `npm run build:cli` 8 nights out of 8 ("The runner has
-    # received a shutdown signal").
-    runs-on: ${{ (vars.USE_VPS_RUNNER == 'true' && fromJSON('["self-hosted","omni-light"]')) || 'ubuntu-latest' }}
+    # #11965, #16853: this job runs a backend-only `next build`. The hosted 7 GB runner died
+    # in `npm run build:cli` 8 nights out of 8 ("The runner has received a shutdown signal"),
+    # so it runs on the Boat large VM (16 GB plus swap).
+    runs-on: boat-large
     steps:
       - uses: actions/checkout@v7
         with:
@@ -118,7 +116,7 @@ jobs:
   a11y:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
     name: A11y axe (nightly, freeze-and-alert)
-    runs-on: ubuntu-latest
+    runs-on: boat
     # The Playwright webServer (`start` mode) builds Next via build-next-isolated.mjs and
     # boots the standalone server itself (waits on /api/monitoring/health, 15min webServer
     # timeout). Unlike the per-PR test-e2e job, this nightly job has no pre-built artifact,

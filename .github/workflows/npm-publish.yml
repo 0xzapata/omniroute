@@ -59,13 +59,10 @@ env:
 
 jobs:
   publish:
-    # Same dynamic-runner rule as ci.yml's `build`/`test-unit`: `build:cli` falls back to a
+    # Boat large VM (16 GB plus swap), as ci.yml's `build`: `build:cli` falls back to a
     # full `next build`, whose working set outgrew the 16 GB hosted runner during the
-    # v3.8.49 cycle — the publish died with "The runner has received a shutdown signal"
-    # mid-"Creating an optimized production build" while v3.8.48 had still fit in 16min.
-    # This job never runs on `pull_request`, so the fork-safety clause is always true here;
-    # it is kept verbatim so the expression stays greppable against ci.yml.
-    runs-on: ${{ (vars.USE_VPS_RUNNER == 'true' && vars.USE_VPS_BUILD_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","omni-build"]') || 'ubuntu-latest' }}
+    # v3.8.49 cycle — the publish died with "The runner has received a shutdown signal".
+    runs-on: boat-large
     outputs:
       version: ${{ steps.resolve.outputs.version }}
       tag: ${{ steps.resolve.outputs.tag }}
@@ -390,7 +387,7 @@ jobs:
   stage-npm:
     needs: publish
     if: needs.publish.outputs.skip != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # npm --provenance refuses self-hosted runners, and Boat runners are self-hosted
     permissions:
       contents: read
       id-token: write # npm provenance — the whole reason this job is separate
@@ -488,7 +485,7 @@ jobs:
           echo "✅ Published omniroute@$VERSION (dist-tag=$TAG) [DIRECT mode]"
 
   publish-opencode-plugin:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # npm --provenance refuses self-hosted runners, and Boat runners are self-hosted
     permissions:
       contents: read
       id-token: write # npm provenance
@@ -577,7 +574,7 @@ jobs:
           echo "✅ Published ${PKG_NAME}@${PKG_VERSION}"
 
   publish-opencode-plugin-v2:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # npm --provenance refuses self-hosted runners, and Boat runners are self-hosted
     permissions:
       contents: read
       id-token: write # npm provenance
