@@ -9,7 +9,7 @@ permissions:
 jobs:
   property-random-seed:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
-    runs-on: ubuntu-latest
+    runs-on: boat
     steps:
       - uses: actions/checkout@v7
         with:

@@ -14,7 +14,7 @@ jobs:
   analysis:
     if: ${{ (github.event_name != 'push' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && (github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute') }}
     name: Scorecard analysis
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # OIDC signing (id-token) stays on a GitHub-hosted runner
     permissions:
       # security-events: write removed — Scorecard findings are advisory and no longer
       # uploaded to the code-scanning Security tab (they are supply-chain/posture scores,

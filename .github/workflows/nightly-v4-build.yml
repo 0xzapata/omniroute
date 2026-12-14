@@ -32,7 +32,7 @@ jobs:
     name: Detect develop
     # Upstream-only for scheduled runs (check-workflows scheduled-guard).
     if: (github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute')
-    runs-on: ubuntu-latest
+    runs-on: boat
     permissions: {}
     outputs:
       exists: ${{ steps.develop.outputs.exists }}
@@ -54,9 +54,9 @@ jobs:
     name: Build nightly
     needs: detect
     if: (github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute') && needs.detect.outputs.exists == 'true'
-    # Same dynamic-runner rule as npm-publish.yml: a full `next build` outgrew the
-    # 16 GB hosted runner during v3.8.49. Never runs on pull_request.
-    runs-on: ${{ vars.USE_VPS_RUNNER == 'true' && vars.USE_VPS_BUILD_RUNNER == 'true' && fromJSON('["self-hosted","omni-build"]') || 'ubuntu-latest' }}
+    # Boat large VM (16 GB plus swap): a full `next build` outgrew the 16 GB hosted runner
+    # during v3.8.49. Never runs on pull_request.
+    runs-on: boat-large
     permissions:
       contents: read
     outputs:

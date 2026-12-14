@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     name: Fast Production Build
-    runs-on: ubuntu-latest
+    runs-on: boat-large  # Node heap up to 12288 MB does not fit the 8 GB `boat` size
     steps:
       - name: Expand Virtual Memory (Native 10GB Swap)
         run: |

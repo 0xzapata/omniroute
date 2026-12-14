@@ -16,7 +16,7 @@ concurrency:
 jobs:
   quarantine:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
-    runs-on: ubuntu-latest
+    runs-on: boat
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7

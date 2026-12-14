@@ -40,7 +40,7 @@ env:
 jobs:
   publish-export:
     if: ${{ github.event_name != 'schedule' || github.repository == 'diegosouzapw/OmniRoute' }}
-    runs-on: ubuntu-latest
+    runs-on: boat
     permissions:
       contents: write # gh release upload — clobra o asset estável do export
     steps:
